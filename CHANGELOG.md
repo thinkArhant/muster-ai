@@ -13,7 +13,15 @@ hand — the updater never writes into knowledge-base/. No breaking migration.
 
 ---
 
-## Unreleased (grows until the next release)
+## 5.1 — 2026-12-31
+
+The PM gets its playbook, and the fixes a 20-step autonomous sprint paid for. Released ahead of
+live validation: the new phase skills first meet a real sprint after this tag, and what that
+sprint finds ships as 5.1.1. Do-not-revisit: holding the tag for that validation was rejected —
+it kept field-paid fixes unreleased for two months behind a sprint the framework does not
+schedule.
+
+### Field-paid fixes
 
 Field-paid fixes from a 20-step autonomous sprint (field report #41). Each ships with a fixture
 that was proven RED against the prior script.
@@ -44,7 +52,7 @@ that was proven RED against the prior script.
   `test-script-naming.sh` bans the idiom. Do-not-revisit: dropping `pipefail` was rejected — it
   guards every other pipeline.
 
-### The PM gets its playbook (5.1 program, staged)
+### The PM gets its playbook
 
 - **Every role talks to the founder in product terms.** A three-line "Talking to the Founder"
   section in all eight brain files: say what a thing does before naming its number or ID, never
