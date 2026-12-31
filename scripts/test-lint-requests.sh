@@ -8,7 +8,7 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 pass=0; fail=0
 check(){ # name  expected_exit  expected_substr  fixture_file  [budget]
   local out rc; out="$(bash "$LINT" "$4" ${5:+"$5"} 2>&1)"; rc=$?
-  if [ "$rc" = "$2" ] && printf '%s' "$out" | grep -q "$3"; then
+  if [ "$rc" = "$2" ] && grep -q "$3" <<<"$out"; then
     echo "PASS: $1"; pass=$((pass+1))
   else echo "FAIL: $1 (rc=$rc want=$2; out=<<$out>>)"; fail=$((fail+1)); fi
 }
@@ -36,6 +36,12 @@ END TEMPLATES -->
 - HO-200 — earlier thing
 EOF
 check "clean ledger passes (template block ignored)" 0 "OK: agent-requests clean" "$T/clean.md"
+
+# --- Resolved over its "(Last N)" cap fails; at cap passes ---
+{ printf '# Agent Requests & Handoffs\n\n## Active Requests\n\n## Active Handoffs\n\n## Resolved (Last 10)\n'; for i in $(seq 1 11); do printf -- '- HO-%d — old thing\n' "$i"; done; } > "$T/resolved-over.md"
+check "Resolved over (Last 10) cap fails" 1 "Resolved holds 11 entries (cap 10" "$T/resolved-over.md"
+{ printf '# Agent Requests & Handoffs\n\n## Active Requests\n\n## Active Handoffs\n\n## Resolved (Last 10)\n'; for i in $(seq 1 10); do printf -- '- HO-%d — old thing\n' "$i"; done; } > "$T/resolved-at.md"
+check "Resolved at cap passes" 0 "OK: agent-requests clean" "$T/resolved-at.md"
 
 # --- fresh/empty ledger (new project) passes ---
 cat > "$T/empty.md" <<'EOF'
@@ -138,7 +144,7 @@ check "missing file → exit 2" 2 "file not found" "$T/nope.md"
 
 # --- deprecation shim: the old name forwards + warns (kept one release cycle) ---
 so="$(bash "$HERE/muster-requests-lint.sh" "$T/nope.md" 2>&1)"; src=$?
-if [ "$src" = 2 ] && printf '%s' "$so" | grep -q "deprecated" && printf '%s' "$so" | grep -q "file not found"; then
+if [ "$src" = 2 ] && grep -q "deprecated" <<<"$so" && grep -q "file not found" <<<"$so"; then
   echo "PASS: shim muster-requests-lint.sh forwards + warns"; pass=$((pass+1))
 else echo "FAIL: shim muster-requests-lint.sh (rc=$src out=<<$so>>)"; fail=$((fail+1)); fi
 

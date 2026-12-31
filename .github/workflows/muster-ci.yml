@@ -78,6 +78,42 @@ jobs:
       - name: Pillar budgets (always-read token surface)
         run: bash scripts/test-pillar-budgets.sh
 
+      - name: Founder-voice rule (all eight brains)
+        run: bash scripts/test-brain-founder-voice.sh
+
+      - name: Test-delta lint (tests added/removed, untested source)
+        run: bash scripts/test-lint-test-delta.sh
+
+      - name: Founder-surface lint (product before identifier)
+        run: bash scripts/test-lint-founder-surface.sh
+
+      - name: Sprint report (mechanical half of the halt report)
+        run: bash scripts/test-sprint-report.sh
+
+      - name: Charter lint (shape; every number can go red)
+        run: bash scripts/test-lint-charter.sh
+
+      - name: Edit tools (exactly-one-match replace; step insert with lints after)
+        run: bash scripts/test-edit-replace.sh && bash scripts/test-edit-insert-step.sh
+
+      - name: Write-lane lint (PM test lane + subagent deliverable guard)
+        run: bash scripts/test-lint-write-lane.sh
+
+      - name: Anchors lint (every citation resolves to file, line, symbol, section)
+        run: bash scripts/test-lint-anchors.sh
+
+      - name: Order lint (no consumer before its producer)
+        run: bash scripts/test-lint-order.sh
+
+      - name: JIT populate (lock, placeholder refusal, stamp)
+        run: bash scripts/test-jit-populate.sh
+
+      - name: Commit wrapper (branch, 100-char subject, Rule 16 undo, push on green)
+        run: bash scripts/test-commit.sh
+
+      - name: Context duplication lint (nothing the layers above say)
+        run: bash scripts/test-lint-context-dup.sh
+
       - name: Queue lint (planning-correctness contract)
         run: bash scripts/test-lint-queue.sh
 

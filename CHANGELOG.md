@@ -6,9 +6,176 @@ trace behavior to a version. Newest first.
 Versioning: **major** = a workflow or routing model change; **minor** = additive capability or
 hardening, non-breaking. Since 5.0, upgrades converge via `muster/scripts/muster-update.sh`
 (pre-5.0 `MIGRATING-*` guides and `migrate-v*` scripts live on the 4.x tags).
-Most of a minor arrives on the next `muster/` submodule pointer bump; any new project-level files
-it adds (knowledge-base templates, `.claude/skills/*`, `scripts/test.sh` — these live outside the
-submodule) are seeded copy-if-absent by re-running the live upgrade script. No breaking migration.
+Most of a minor arrives on the next `muster/` submodule pointer bump. Framework-owned platform files
+(`.claude/` stubs and skills, the CLAUDE.md bootstrap block, `AGENTS.md`) converge by re-running
+`muster-update.sh`. New or trimmed `knowledge-base/` templates reach an existing project only by
+hand — the updater never writes into knowledge-base/. No breaking migration.
+
+---
+
+## 5.1 — 2026-12-31
+
+The PM gets its playbook, and the fixes a 20-step autonomous sprint paid for. Released ahead of
+live validation: the new phase skills first meet a real sprint after this tag, and what that
+sprint finds ships as 5.1.1. Do-not-revisit: holding the tag for that validation was rejected —
+it kept field-paid fixes unreleased for two months behind a sprint the framework does not
+schedule.
+
+### Field-paid fixes
+
+Field-paid fixes from a 20-step autonomous sprint (field report #41). Each ships with a fixture
+that was proven RED against the prior script.
+
+- **Open-items lister** matches the change-log's Active heading by prefix (`## Active Requests`
+  hid a needs-research entry for a sprint). Consistent with the requests lint.
+- **Requests lint** enforces the Resolved `(Last N)` cap it never counted — a 19-entry Resolved
+  pushed PM bootstrap to 753/600 while the lint said OK.
+- **Entry lint** treats only slash- or extension-shaped backticked tokens as deliverable paths;
+  code identifiers and globs no longer FAIL as phantoms. Do-not-revisit: a dotted identifier with a
+  short lowercase suffix (`Session.members`) can still read as a path — accepted over a
+  whitelist of extensions, which drifts.
+- **Driver** parses a whole-hour usage-limit reset (`resets 2pm`); it used to fall to the
+  fail-closed halt. Unit arm lifts the real function from the driver source.
+- **Durability lint** catches hyphenated `Step-N` / `Sprint-N` / `S10-N` tokens (bare `S<n>-<n>`
+  needs a non-word left edge so `iOS 17` / `S3` stay clean) and scans project-declared paths via
+  `MUSTER_DURABLE_EXTRA` in `.muster/config` (dirs walked, binaries skipped).
+- **One commit per step**: every closeout site (eight bootloaders, system-guide, the driver
+  prompt) orders advance-queue before the single final commit. Do-not-revisit: step references
+  stay in the body — Rule 16 keeps HO-/step IDs out of subjects.
+- **Rule 14** counts the queue as Next Step + Founder Decisions only; Upcoming is the plan, read
+  when planning. Do-not-revisit: a whole-file exemption was rejected — it would hide the one
+  queue section PM must read at bind.
+- Wrapper prompt's commit-subject cap now says 100 chars (it still said 60 after Rule 16 moved).
+- **Fixtures and lints no longer go red on macOS from a broken pipe.** 45 `… | grep -q` sites
+  (live driver and lints included) rewritten to `grep -q … <<<"$var"`: under `pipefail`, grep -q
+  exits on the first match and the writer takes EPIPE, which Linux CI never sees. Floor 4 in
+  `test-script-naming.sh` bans the idiom. Do-not-revisit: dropping `pipefail` was rejected — it
+  guards every other pipeline.
+
+### The PM gets its playbook
+
+- **Every role talks to the founder in product terms.** A three-line "Talking to the Founder"
+  section in all eight brain files: say what a thing does before naming its number or ID, never
+  lead with a step number, handoff ID or header the founder would have to look up, one ask per
+  paragraph with a recommendation. Fixture `test-brain-founder-voice.sh` pins the section in all
+  eight. Field receipt: arogh PM chat filled with step and handoff IDs that meant nothing a day
+  later. Do-not-revisit: the project CLAUDE.md template was rejected as the single home — seeded
+  templates do not reach existing projects on a pointer bump; brain files do.
+- **PM skill index is one line per entry** (the two discovery entries carried paragraph-long load
+  triggers that `muster-boot.sh` already owns).
+- **The planning skill is a 120-line spine.** `sprint-planning.md` (239 → ≤120, fixture-capped in
+  `test-pillar-budgets.sh`) names the seven lifecycle phases and keeps only planning judgment:
+  boundary reset, sequence before assign, waves and the gate flag, cohesion, the Cold-Start test,
+  cite-nothing-unopened, model policy, the plan gate. Driver mechanics now live only in
+  `system-guide.md`; the removed detail is the absorb source for the six phase skills that follow.
+  The Queue Step Format, wave-table and Bug Routing anchors other files and lints point at are
+  unchanged. Do-not-revisit: capacity guidelines (3–5 tasks, 20% buffer) and the fixed agent
+  invocation order were cut as textbook — sequencing is "upstream first", judged per sprint.
+- **The gate has a skill.** `team/pm/skills/generic/wave-gate.md`: paper gate versus device gate
+  and when each applies; the halt report; the packet contract (numbers as what-changes · evidence ·
+  recommendation · cost · the red check; design-implied lines; already-green certifies against the
+  roadmap, never a parallel to-do list); the one-item walk in the founder's vocabulary
+  (RATIFY/AMEND/DEFER, ACCEPT/CHANGE, APPROVE/CHANGES, CARRY/IN); adds recorded as adds, a name
+  before any blind net; device-gate triage (catchable → test first, felt → ruling, by design →
+  dropped). The `wave-review.md` template now states the contract and the notices rule. Extracted
+  from twelve arogh gates and the arogh PM's own audit.
+- **The halt report is assembled, not retyped.** `muster-sprint-report.sh` prints what landed since
+  the last gate (Rule 16 subjects read as product sentences), the test delta, live notices, the
+  next step and open founder decisions; PM adds only known issues and the ask.
+- **Tests are counted, not trusted.** `muster-lint-test-delta.sh BASE..HEAD` reports test functions
+  added and removed per platform and WARNs on source changed with no test change; patterns live
+  in one table, `muster-read-test-patterns.sh`, shared with the coming write-lane lint. Warn-only.
+- **Founder files lead with the product.** `muster-lint-founder-surface.sh` WARNs on a bullet that
+  is a bare identifier and on identifier density in the gate packet, notices and Founder Decisions;
+  keyed table rows and the Verdict are exempt. Warn-only; quiet on arogh's live corpus.
+- **The sprint is chartered before it is planned.** `team/pm/skills/generic/sprint-charter.md`:
+  candidates ranked (ICE moves here from decision-making, plus three admission rules — no number
+  before its science, small-and-settled first, descoping keeps the seam), the packet in eight
+  sections with every number as what-changes · evidence · recommendation · cost · **red check** ·
+  status, the chartering walk as a paper gate in the gate vocabulary, hand-off to planning. New
+  seeded template `knowledge-base/sprint-charter.md` (one live charter; Candidates section grows all
+  sprint). `muster-lint-charter.sh` FAILs a missing section, a number with no red check or a bad
+  status, WARNs a manual check or a non-goal without a wake; `muster-plan-gate.sh` runs it first with
+  `--ratified` — planning cannot start on a PROPOSED number. Existing projects copy the template by
+  hand (the updater never writes into knowledge-base/).
+- **The verdict cascades once, by tool.** `team/pm/skills/generic/verdict-processing.md`: the
+  seven-surface pass in order (charter rows → packet → queue → board → contexts → decisions →
+  notice), fixes test-first ahead of the re-review gate, adds as suffixed steps with a name before
+  any blind net, time-neutral context pointers, the hand-back (PM never starts the driver). The PM
+  write lane as the arogh PM wrote it: test files only for changes with no behavioural meaning,
+  never an assertion, threshold or tolerance.
+- **Two edit tools, a new `muster-edit-*` family.** `muster-edit-replace.sh` replaces exactly one
+  text match or one column-0 heading's body (blockquote and fenced look-alikes ignored), dry run by
+  default, `--check` then `--apply` so a cascade lands whole or not at all — the arogh PM's per-gate
+  Python, once, with the truncation defect designed out. `muster-edit-insert-step.sh` inserts one
+  fenced step `--after` a step, `--first-upcoming` or `--as-next` (old Next Step moves to the top of
+  Upcoming), runs the queue and step lints on the result and restores the file if either is red.
+- **Writes stay in their lane.** `muster-lint-write-lane.sh --role pm` WARNs on every assertion
+  line a PM change adds or removes (patterns from the shared table); `--deliverable PATH…` WARNs
+  on every changed file outside a specialist's deliverable and the four protocol files, with the
+  revert command. Warn-only (founder call: lint warns first). PM skill-tree budget 2150 → 2400 for
+  the six phase skills; stage-7 trims bring it back.
+- **The plan is proven before a stranger runs it.** `team/pm/skills/generic/plan-hardening.md`: the
+  readiness pass as a table (step · anchor · symbol · current line · verdict) before the first driver
+  start and again after any run that landed code; the anchor grammar (`path:line` (`symbol`),
+  `doc.md` → Section); producers before consumers via a types-only skeleton step; one read-only
+  cold reviewer in a worktree, priced against a fix round, with its brief; what hardening flags for
+  the founder (manual red checks, premium steps without a yes, gateless human-judgment waves).
+- **Anchors resolve or the run does not start.** `muster-lint-anchors.sh` FAILs a cited path that
+  does not exist, a `:line` past EOF, a named symbol absent from the file; WARNs a symbol that moved
+  (with its new line) and a `→ Section` the document lacks; scans the queue and every agent-context
+  file. `muster-lint-order.sh` FAILs a step that consumes a path a later step produces (an existing
+  path is a modify, not a produce) and runs inside `muster-plan-gate.sh` after the step-body lint.
+- **The cold review is the exception, not a per-wave habit.** `plan-hardening.md`: the readiness
+  table is the anchors lint's output plus a verdict column, never a second session; a review runs
+  only on a named trigger (first wave with new seams, a scope-dependent step, a founder add that
+  changed the wave), on a cheaper model, with a budget in its brief. Founder ruling: no helper
+  agents for what a script already prints.
+- **Approved means written.** `team/pm/skills/generic/durable-encode.md`: after each verdict and at
+  closeout, the three-way reconcile (packet → docs, code → docs, docs → contexts); every ratified
+  number lives in one durable place as current truth; screens archived whole; the durability lens
+  (Rule 15) with `muster-lint-durability.sh` as the floor; time-neutral agent-context wording;
+  promote before the worktree dies.
+- **Closeout is a phase, and the retro leaves the room.** `team/pm/skills/generic/sprint-closeout.md`
+  replaces `sprint-retrospective.md`: the closeout gate and the close/carry judgment (never close on
+  assumption), the five archive moves in order, the retro kept all sprint and compressed by tag
+  (framework → field report via the Guide, process → one decision entry with fixes accepted and
+  rejected, observation → charter candidate), framework workarounds stay transient, the skillify
+  question ("what did I write twice?" → project skill or field report), seeding the next charter,
+  and the session-carry brief for long sessions. The planning spine's closeout section is now a
+  pointer.
+- **The PM skill tree is trimmed back under its 2150-line budget.** `agent-management.md` merged
+  into `context-cascading.md` as "the agent-context contract" (self-contained tasks, nothing the
+  three layers above already say, dependencies both sides, decide-and-act briefs, three revision
+  rounds = founder); its stale thresholds and Done cap were already scripts. `roadmapping.md` merged
+  into the spec skill's roadmap section (the three MVP tests survive; textbook timelines do not).
+  `decision-making.md` loses the unused Decision Types and Template and gains "cost if wrong" in the
+  escalation format. `deliverable-review.md`'s onboarding-only confidence tags move to
+  `reverse-discovery.md` Phase 6; post-accept housekeeping points at the requests lint. The cascade-lag
+  protocol is a pointer to Rule 11 and `muster-lint-decisions.sh`. `observation-triage.md`'s
+  PROVISIONAL note is settled honestly: five autonomous sprints filed zero observations, so the four
+  dispositions govern the Observations block only and gate findings take the gate skill's triage.
+  `skill-gap-classification.md` gains the home rule (project skills live in
+  `knowledge-base/agent-skills/<role>/`, reach muster through the field report, never written into
+  `muster/` from a project). Brand-guidelines and context-cascading lose a character-persona product
+  leak. UI/UX content-hierarchy (iOS and web) gains "teach the why on request".
+- **Three more mechanics leave prose.** `muster-jit-populate.sh lock|commit|release|status` holds the
+  populate lock and stamps `.populated`, refusing a context file that still carries placeholders.
+  `muster-commit.sh "<role>: <outcome>"` refuses off-branch commits and subjects over 100 chars,
+  commits once, undoes the commit if Rule 16 fails, pushes only on green, and runs the PM write-lane
+  lint on `pm:` subjects. `muster-lint-context-dup.sh` warns on every agent-context line already paid
+  for in the project CLAUDE.md, muster/CLAUDE.md, the system guide or the role's brain file.
+- **The guide tells the 5.1 story.** `system-guide.md` gains the Sprint Lifecycle table (seven phases,
+  skill, artifact, mechanical floor) and loses two stale lines: "PM steps may omit the marker" (every
+  authored step carries `Role:`; the `pm` default is a backstop) and a pointer to a Wave Gates section
+  the planning spine no longer has. Rule 16 and the self-review name `muster-commit.sh`. Rule 8 says
+  "charter, then plan". This file's header no longer claims the updater seeds knowledge-base
+  templates. The Guide's operating help gains "what did the run land?" (`muster-sprint-report.sh`).
+- **`AGENTS.md` is the front door for every other harness.** A pointer file at the framework root and
+  seeded into projects (`templates/AGENTS.md`): read `CLAUDE.md`, follow its first instruction. The
+  updater converges it while its marker line stays and leaves a user-owned file alone. Nothing is
+  duplicated — one door, four harnesses. Do-not-revisit: a duplicated bootstrap block was rejected as
+  the drift the marker-bounded CLAUDE.md block exists to prevent.
 
 ---
 

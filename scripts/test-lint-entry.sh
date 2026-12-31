@@ -15,7 +15,7 @@ n=0; fails=0
 t(){ local name="$1" wrc="$2" want="$3"
   n=$((n+1))
   local out rc; out="$(cd "$PROJ" && bash "$LINT" 2>&1)"; rc=$?
-  if [ "$rc" = "$wrc" ] && printf '%s\n' "$out" | grep -qF -- "$want"; then echo "PASS: $name"
+  if [ "$rc" = "$wrc" ] && grep -qF -- "$want" <<<"$out"; then echo "PASS: $name"
   else fails=$((fails+1)); echo "FAIL: $name (rc=$rc want=$wrc)"; printf '%s\n' "$out" | sed 's/^/  got: /'; fi
 }
 board(){ cat > "$PROJ/knowledge-base/agent-requests.md"; }
@@ -78,6 +78,19 @@ board <<'EOF'
 - [ ] QA — pending
 EOF
 t kb-relative-resolves 0 "OK: entry bodies well-formed"
+
+# backticked code identifiers and globs in a Deliverable are not paths -> OK (field: 3 false FAILs in one sprint)
+board <<'EOF'
+## Active Handoffs
+### 2026-07-30 HO-04 — Identifiers
+**Type:** handoff
+**Producer:** Developer
+**Deliverable:** `composeSession()` in `Session.members`, tests under `src/**/*Test.swift`, spec `design-specs/spec.md`
+**Status:** in-review
+**Reviewers:**
+- [ ] QA — pending
+EOF
+t identifiers-not-paths 0 "OK: entry bodies well-formed"
 
 # missing fields -> FAIL naming them
 board <<'EOF'

@@ -2,10 +2,14 @@
 # test-script-naming.sh — fixture gate: the script-fleet convention polices itself.
 # Pins three floors so prose never has to: (1) every scripts/*.sh|*.py basename belongs to an
 # allowed family (muster-lint-* checks and never mutates, muster-guard-* blocks fail-closed,
-# muster-read-* shared parsers, muster-sprint-* the autonomous loop, an explicit verb list for
+# muster-read-* shared parsers, muster-sprint-* the autonomous loop, muster-edit-* exact-match file
+# edits that assert before they write and dry-run by default, an explicit verb list for
 # the rest — plus test-*, and a FROZEN legacy-exception list that must never grow); (2) every
 # muster-* script's line 2 declares its family — `(family:` — except DEPRECATED shims; (3) every
 # script is executable. A new script that skips the grammar, the header, or chmod goes red here.
+# (4) no pipe-into-grep -q anywhere: under `set -o pipefail`, grep -q exits on the first match and
+# the writer takes EPIPE — on macOS that turns a passing check red (field failure 2026-11-15, 45
+# sites, live driver and lints included). Use `grep -q PAT <<<"$var"` instead.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -24,9 +28,9 @@ legacy_ok(){
 
 family_ok(){ # muster-<rest> basename -> allowed family?
   case "$1" in
-    muster-lint-*.sh|muster-guard-*.sh|muster-read-*.sh|muster-sprint-*.sh) return 0 ;;
+    muster-lint-*.sh|muster-guard-*.sh|muster-read-*.sh|muster-sprint-*.sh|muster-edit-*.sh) return 0 ;;
     muster-advance-queue.sh|muster-agent-cli.sh|muster-bind.sh|muster-boot.sh) return 0 ;;
-    muster-bound-role.sh|muster-check-context.sh|muster-closeout.sh) return 0 ;;
+    muster-bound-role.sh|muster-check-context.sh|muster-closeout.sh|muster-commit.sh|muster-jit-populate.sh) return 0 ;;
     muster-doctor-*.sh|muster-find-*.sh|muster-housekeeping.sh) return 0 ;;
     muster-list-*.sh|muster-plan-gate.sh|muster-meter.py|muster-statusline.sh|muster-update.sh) return 0 ;;
     # Tier-2 deprecation shims (remove at next major, and this exemption with them)
@@ -56,6 +60,11 @@ done
 [ "$names_bad" -eq 0 ]  && ok "every script belongs to an allowed family"
 [ "$header_bad" -eq 0 ] && ok "every muster-* script declares its family on line 2"
 [ "$exec_bad" -eq 0 ]   && ok "every script is executable"
+
+# Floor 4: the pipe-into-grep -q idiom is banned fleet-wide (EPIPE under pipefail on macOS).
+pipes="$(grep -nE '(^|[^|])\| *grep -q' scripts/*.sh scripts/*.py 2>/dev/null || true)"
+if [ -z "$pipes" ]; then ok "no pipe-into-grep -q sites (use <<<\"\$var\")"
+else bad "pipe-into-grep -q found — rewrite as grep -q … <<<\"\$var\""; printf '%s\n' "$pipes" | sed 's/^/    /'; fi
 
 echo "-----------------------------------------------"
 echo "RESULT: $pass passed, $fail failed"

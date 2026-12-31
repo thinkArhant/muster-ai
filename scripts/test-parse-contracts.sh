@@ -27,10 +27,10 @@ need(){ # $1=file $2=literal anchor $3=consumers
 }
 
 Q=templates/knowledge-base/orchestration-queue.md
-need "$Q" '## Next Step'         "muster-read-queue.sh (driver+boot+advance), muster-lint-queue.sh"
-need "$Q" '## Upcoming'          "muster-read-queue.sh section boundary, muster-advance-queue.sh promotion"
+need "$Q" '## Next Step'         "muster-read-queue.sh (driver+boot+advance), muster-lint-queue.sh, muster-sprint-report.sh"
+need "$Q" '## Upcoming'          "muster-read-queue.sh section boundary, muster-advance-queue.sh promotion, muster-edit-insert-step.sh placement"
 need "$Q" '## Done'              "muster-advance-queue.sh insertion+cap, muster-lint-handoff.sh recent-entry"
-need "$Q" '## Founder Decisions' "muster-boot.sh notice_line, muster-sprint-run.sh mid-run alert"
+need "$Q" '## Founder Decisions' "muster-boot.sh notice_line, muster-sprint-run.sh mid-run alert, muster-sprint-report.sh, muster-lint-founder-surface.sh"
 
 R=templates/knowledge-base/agent-requests.md
 need "$R" '## Active Requests'   "muster-list-open-items.sh (both modes)"
@@ -40,7 +40,8 @@ need "$R" '## Resolved'          "muster-lint-handoff.sh resolved-bullet scan, m
 P=templates/knowledge-base/agent-context/.populated
 need "$P" '"onboarded_at"'            "muster-boot.sh routing (muster-read-populated.sh)"
 need "$P" '"onboarding_complete_at"'  "muster-boot.sh routing (muster-read-populated.sh)"
-need "$P" '"agents"'                  "muster-boot.sh JIT gate, muster-check-context.sh, muster-doctor-populated.sh"
+need "$P" '"agents"'                  "muster-boot.sh JIT gate, muster-check-context.sh, muster-doctor-populated.sh, muster-jit-populate.sh"
+need "$P" '"lock"'                    "muster-jit-populate.sh populate lock"
 for role in pm developer ui-ux qa content marketing legal research; do
   need "$P" "\"$role\"" "muster-check-context.sh $role, muster-boot.sh JIT gate"
 done
@@ -62,11 +63,18 @@ for f in product-spec.md architecture.md foundational-assumptions.md brand-guide
   needfile "templates/knowledge-base/$f" "muster-lint-durability.sh durable-set scope"
 done
 
+C=templates/knowledge-base/sprint-charter.md
+need "$C" '**Scope:**'              "muster-lint-charter.sh active-charter detection"
+need "$C" '### §3 Numbers'          "muster-lint-charter.sh row scan (also first check of muster-plan-gate.sh)"
+need "$C" '### §5 Non-goals'        "muster-lint-charter.sh wake-condition scan"
+need "$C" '## Candidates'           "muster-lint-charter.sh required section"
+need "$C" '| ID | What changes for the user | Evidence | PM rec | Cost | Red check | Status |' "muster-lint-charter.sh 7-cell row contract"
+need templates/AGENTS.md 'MUSTER AGENTS POINTER' "muster-update.sh converge-or-leave decision"
 W=templates/knowledge-base/wave-review.md
 need "$W" '## Current Wave'              "muster-lint-gate-packet.sh + muster-sprint-resume.sh gate flow"
 need "$W" '**Wave:**'                    "muster-lint-gate-packet.sh active-gate detection"
-need "$W" '### Notices since last gate'  "muster-lint-gate-packet.sh fold-in scaffold"
-need templates/knowledge-base/founder-notices.md '- YYYY-MM-DD' "muster-lint-gate-packet.sh notice extraction (entry format)"
+need "$W" '### Notices since last gate'  "muster-lint-gate-packet.sh fold-in scaffold, muster-sprint-report.sh"
+need templates/knowledge-base/founder-notices.md '- YYYY-MM-DD' "muster-lint-gate-packet.sh, muster-sprint-report.sh, muster-lint-founder-surface.sh (entry format)"
 
 D=templates/knowledge-base/decision-log.md
 need "$D" '**Impact**'          "muster-lint-decisions.sh field + role extraction"
@@ -132,7 +140,8 @@ need system-guide.md '**Reviewers:**'   "muster-lint-entry.sh reviewer checklist
 # lint-step: the step-body field contract's source of truth is the planning skill's Queue Step
 # Format (the seeded queue template deliberately carries no field example — audit fact)
 SP=team/pm/skills/generic/sprint-planning.md
-need "$SP" '**Deliverable:**'   "muster-lint-step.sh field contract (bold form; plain form is live convention)"
+need "$SP" '**Inputs:**'        "muster-lint-order.sh / muster-lint-anchors.sh field contract (the anchor grammar is taught here)"
+need "$SP" '**Deliverable:**'   "muster-lint-step.sh, muster-lint-order.sh field contract (bold form; plain form is live convention)"
 need "$SP" '**On completion:**' "muster-lint-step.sh field contract"
 need "$SP" 'Role: halt'         "muster-lint-step.sh gate check + muster-sprint-run.sh halt stop"
 need "$SP" 'wave-review.md'     "muster-lint-step.sh halt-gate pointer check"
@@ -165,7 +174,9 @@ done
 NO_ANCHOR="muster-bind.sh muster-bound-role.sh muster-housekeeping.sh muster-guard-clean-tree.sh
 muster-guard-worktree.sh muster-agent-cli.sh muster-sprint-format.sh muster-sprint-new.sh
 muster-sprint-sandbox.sh muster-find-skill.sh muster-meter.py
-muster-commit-lint.sh muster-lint-commit.sh muster-queue-lint.sh muster-requests-lint.sh"
+muster-commit-lint.sh muster-lint-commit.sh muster-queue-lint.sh muster-requests-lint.sh
+muster-lint-test-delta.sh muster-read-test-patterns.sh
+muster-edit-replace.sh muster-lint-write-lane.sh muster-commit.sh muster-lint-context-dup.sh"
 SELF="scripts/test-parse-contracts.sh"
 unregistered=0
 for f in scripts/muster-*.sh scripts/muster-*.py; do
